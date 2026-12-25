@@ -1,0 +1,12 @@
+const {readFileSync}=require('node:fs');
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const html=readFileSync('index.html','utf8');
+const section=html.slice(html.indexOf('function frameDistance('),html.indexOf('document.getElementById(\'studioPortraitPresets\')'));
+const calls=[];
+const v=(x,y,z)=>calls.push(['v',x,y,z]);const ctx={Math,ready:true,stageState:{active:false,cast:[]},camera:{aspect:1,fov:28,position:{set:v}},controls:{target:{set:v},update:()=>{}},state:{turntable:true},document:{getElementById:()=>({setAttribute(){}}),querySelectorAll:()=>[]},setBackground: x=>calls.push(['background',x]),setLighting:x=>calls.push(['light',x]),formation:()=>calls.push(['formation']),setStageBackdrop:()=>{},setStageLighting:()=>{},updateCinemaOverlay:()=>{}};
+vm.createContext(ctx);vm.runInContext(section,ctx);
+test('square exports and narrower previews frame wide subjects',()=>{const d=ctx.frameDistance(7,2,1,28);assert.ok(d>15);assert.equal(ctx.frameDistance(7,2,2,28),d);assert.ok(ctx.frameDistance(7,2,.5,28)>d)});
+test('portrait keeps appearance data intact',()=>{ctx.state.subject='lyla';ctx.state.outfit='festival';ctx.applyPortraitPreset('identity');assert.equal(ctx.state.subject,'lyla');assert.equal(ctx.state.outfit,'festival');assert.equal(ctx.state.turntable,false);assert.ok(calls.find(x=>x[0]==='light'&&x[1]==='soft'))});
+test('group camera centers and fits six cast members',()=>{ctx.stageState.active=true;ctx.stageState.cast=Array.from({length:6},(_,i)=>({id:i,x:i*1.25,z:i*.1,subject:'npc'+i}));ctx.applyGroupPreset('ensemble');assert.equal(ctx.stageState.cast.length,6);assert.equal(ctx.stageState.cast[0].subject,'npc0');assert.equal(ctx.stageState.camera,'group');assert.ok(ctx.controls.maxDistance>13);assert.ok(calls.some(x=>x[0]==='v'&&x[1]===3.125))});
