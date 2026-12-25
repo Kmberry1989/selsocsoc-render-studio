@@ -23,3 +23,12 @@ test('bundled Three fallback keeps the original capsule dimensions',()=>{
   assert.equal(body.points[9].y,0.27);
   assert.ok(Math.abs(body.points.at(-1).y-body.points[0].y-1.12)<1e-8);
 });
+test('subject choices follow named manifest faces, including later additions',()=>{
+  const label={};
+  const roster=html.slice(html.indexOf('let npcOrder='),html.indexOf('const NPC_MANIFEST_URL='));
+  const result=vm.runInNewContext(roster+`
+    syncRoster({gideon:{name:'Gideon'}, 'kyle-busker':{name:'Kyle'}});
+    [npcOrder.join(','), npcNames.gideon, npcNames['kyle-busker']]`,{document:{getElementById:()=>label}});
+  assert.deepEqual([...result],['gideon,kyle-busker','Gideon','Kyle']);
+  assert.equal(label.textContent,'3 choices');
+});

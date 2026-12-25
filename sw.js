@@ -1,5 +1,5 @@
 /* Render Studio service worker — offline app shell (additive; never caches cross-origin) */
-const CACHE = 'render-studio-v4';
+const CACHE = 'render-studio-v5';
 const CORE = ['./', 'index.html', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
